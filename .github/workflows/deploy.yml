@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Fill in site address and build id
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          SITE_URL="${SITE_URL%/}"
+          BASE="${BASE_PATH%/}/"
+          grep -rl --include='*.html' --include='*.xml' --include='*.txt' --include='*.js' -e '__SITE_URL__' -e '__BASE__' -e '__BUILD__' public \
+            | xargs sed -i -e "s|__SITE_URL__|${SITE_URL}|g" -e "s|__BASE__|${BASE}|g" -e "s|__BUILD__|${GITHUB_SHA::8}|g"
+          echo "Site URL: ${SITE_URL}  Base path: ${BASE}"
+
+      - name: Check required files
+        run: |
+          for f in index.html 404.html offline.html manifest.webmanifest sw.js app.js styles.css favicon.ico og-image.png \
+                   icons/icon-192.png icons/icon-512.png icons/icon-maskable-512.png icons/apple-touch-icon.png icons/icon.svg; do
+            test -s "public/$f" || { echo "::error::Missing required file: public/$f"; exit 1; }
+          done
+          python3 -c "import json;json.load(open('public/manifest.webmanifest'))" || { echo "::error::manifest.webmanifest is not valid JSON"; exit 1; }
+          if grep -rn '__SITE_URL__\|__BASE__\|__BUILD__' public --include='*.html' --include='*.xml' --include='*.js' --include='*.txt'; then
+            echo "::error::Unreplaced placeholder found"; exit 1
+          fi
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

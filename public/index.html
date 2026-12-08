@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Age Calculator: exact age in years, months and days</title>
+<meta name="description" content="Enter a date of birth and get your exact age in years, months and days, plus your next birthday. Free, private, works offline and installs like an app.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#F3F2FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0D24" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="__SITE_URL__/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Age Calculator">
+<meta property="og:description" content="Your exact age in years, months and days. Free, private and works offline.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Age Calc">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Age Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"__SITE_URL__/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icons/icon-192.png" width="30" height="30" alt="">Age Calculator</a>
+    <div class="tools">
+      <button class="btn" id="installBtn" type="button" hidden>Install</button>
+      <button class="btn" id="themeBtn" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <section class="hero">
+      <h1>How old are you, exactly?</h1>
+      <p class="lead">Pick a date of birth. Get your age to the day, and watch it tick.</p>
+      <form id="form" novalidate>
+        <div>
+          <label for="dob">Date of birth</label>
+          <input id="dob" name="dob" type="date" min="1900-01-01" required autocomplete="bday" aria-describedby="dobErr">
+          <p class="err" id="dobErr" role="alert"></p>
+        </div>
+        <div>
+          <label for="asof">Age on this date</label>
+          <input id="asof" name="asof" type="date" min="1900-01-01" aria-describedby="asofHint">
+          <p class="hint" id="asofHint">Defaults to today.</p>
+        </div>
+        <div class="check full">
+          <input id="remember" type="checkbox">
+          <label for="remember">Remember my birth date on this device</label>
+        </div>
+        <div class="actions full">
+          <button class="btn primary" type="submit">Calculate my age</button>
+          <button class="btn" type="reset" id="resetBtn">Clear</button>
+        </div>
+      </form>
+    </section>
+    <section id="result" aria-labelledby="resHead" hidden>
+      <h2 class="sr" id="resHead">Your result</h2>
+      <p class="sr" id="resText" aria-live="polite"></p>
+      <div class="panel" aria-hidden="true">
+        <div class="odo-row">
+          <div class="unit"><span class="odo" id="oY"></span><small>years</small></div>
+          <div class="unit"><span class="odo" id="oM"></span><small>months</small></div>
+          <div class="unit"><span class="odo" id="oD"></span><small>days</small></div>
+        </div>
+        <p class="live" id="live" hidden>Seconds lived so far (from midnight on your birth date)<b id="liveN"></b></p>
+      </div>
+      <ul class="facts" id="facts"></ul>
+      <div class="actions"><button class="btn" id="shareBtn" type="button">Share my age</button></div>
+    </section>
+    <p class="privacy">Your date of birth never leaves your device. Nothing is sent to a server, and there are no trackers.</p>
+  </div>
+</main>
+<footer><div class="wrap">Free to use. Works offline once opened.</div></footer>
+<div class="install" id="installCard" hidden>
+  <p><strong>Install Age Calculator</strong><br>Add it to your home screen and use it offline.</p>
+  <div class="actions"><button class="btn primary" id="installGo" type="button">Install</button><button class="btn" id="installNo" type="button">Not now</button></div>
+</div>
+<dialog id="iosDialog" aria-labelledby="iosTitle">
+  <h2 id="iosTitle">Add to Home Screen</h2>
+  <ol>
+    <li>Tap the Share button <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> in Safari's toolbar.</li>
+    <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+    <li>Tap <strong>Add</strong>. The app now sits with your other apps.</li>
+  </ol>
+  <button class="btn primary" id="iosClose" type="button">Got it</button>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" type="button" hidden></button></div>
+<script src="app.js" defer></script>
+</body>
+</html>
